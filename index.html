@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para HUGBE</title>
+<style>
+  *{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body{
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  .contenedor{
+    position: relative;
+    background: linear-gradient(135deg, #ffe4ec 0%, #ffd1dc 45%, #f8c8dc 100%);
+    width: 100vw;
+    height: 100vh;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* --- Flores decorativas SVG --- */
+  .flor{
+    position: absolute;
+    z-index: 1;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12));
+  }
+  .flor.tulipan1{ bottom: -10px; left: -10px; width: 140px; transform: rotate(-8deg); }
+  .flor.tulipan2{ bottom: -15px; left: 90px; width: 110px; transform: rotate(6deg); }
+  .flor.lirio1{ bottom: -10px; right: -10px; width: 150px; transform: rotate(10deg) scaleX(-1); }
+  .flor.lirio2{ bottom: -15px; right: 100px; width: 110px; transform: rotate(-8deg) scaleX(-1); }
+  .flor.orquidea1{ top: -20px; left: -20px; width: 130px; transform: rotate(200deg); }
+  .flor.orquidea2{ top: -20px; right: -20px; width: 130px; transform: rotate(160deg) scaleX(-1); }
+
+  @media (max-width: 600px){
+    .flor{ width: 80px !important; }
+  }
+
+  .contenido{
+    position: relative;
+    z-index: 2;
+  }
+
+  .nombre{
+    font-family: 'Segoe UI', cursive;
+    font-size: clamp(2em, 8vw, 4em);
+    color: #b5174e;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-shadow: 2px 2px 4px rgba(255,255,255,0.6);
+    margin-bottom: 0.1em;
+  }
+
+  .emoji{
+    font-size: 2.5em;
+    margin-bottom: 0.2em;
+    animation: latido 1.2s infinite ease-in-out;
+  }
+
+  @keyframes latido{
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  p.pregunta{
+    font-size: clamp(1.4em, 5vw, 2.6em);
+    padding: 0 10%;
+    color: #6b2737;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+    margin-bottom: 1em;
+  }
+
+  .botones{
+    position: relative;
+    width: 100%;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2em;
+  }
+
+  button{
+    font-size: clamp(1em, 3vw, 1.5em);
+    padding: 0.75em 1.5em;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+
+  #yesBtn{
+    background: #e0245e;
+    color: white;
+  }
+
+  #yesBtn:hover{
+    transform: scale(1.08);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+  }
+
+  #noBtn{
+    background: white;
+    color: #6b2737;
+    position: fixed;
+  }
+
+  .oculto{
+    display: none;
+  }
+
+  .celebracion{
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .celebracion.activo{
+    display: flex;
+  }
+
+  .celebracion .nombre{
+    margin-bottom: 0.3em;
+  }
+
+  .celebracion p{
+    font-size: clamp(1.6em, 6vw, 3em);
+    color: #6b2737;
+    font-weight: bold;
+  }
+
+  .corazon{
+    position: absolute;
+    top: -10%;
+    font-size: 1.5em;
+    animation: caer linear forwards;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes caer{
+    to{
+      transform: translateY(110vh) rotate(360deg);
+    }
+  }
+
+  /* --- Reproductor de música --- */
+  .musica{
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    background: rgba(255,255,255,0.85);
+    padding: 8px 14px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85em;
+    color: #6b2737;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  audio{
+    height: 30px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="contenedor" id="contenedor">
+
+    <!-- Flores -->
+    <svg class="flor tulipan1" viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 150 C50 100 50 80 50 60" stroke="#3a7d44" stroke-width="4" fill="none"/>
+      <path d="M50 100 C35 95 30 110 40 115" stroke="#3a7d44" stroke-width="3" fill="none"/>
+      <ellipse cx="50" cy="35" rx="18" ry="30" fill="#e0245e"/>
+      <ellipse cx="35" cy="45" rx="14" ry="26" fill="#ff4d6d" transform="rotate(-20 35 45)"/>
+      <ellipse cx="65" cy="45" rx="14" ry="26" fill="#ff4d6d" transform="rotate(20 65 45)"/>
+    </svg>
+
+    <svg class="flor tulipan2" viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 150 C50 100 50 80 50 60" stroke="#3a7d44" stroke-width="4" fill="none"/>
+      <ellipse cx="50" cy="35" rx="16" ry="28" fill="#ffb6c1"/>
+      <ellipse cx="37" cy="45" rx="12" ry="24" fill="#ff8fa3" transform="rotate(-18 37 45)"/>
+      <ellipse cx="63" cy="45" rx="12" ry="24" fill="#ff8fa3" transform="rotate(18 63 45)"/>
+    </svg>
+
+    <svg class="flor lirio1" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+      <path d="M60 155 C60 110 60 90 60 60" stroke="#3a7d44" stroke-width="4" fill="none"/>
+      <path d="M60 110 C40 100 35 120 50 125" stroke="#3a7d44" stroke-width="3" fill="none"/>
+      <g transform="translate(60 45)">
+        <path d="M0 0 L-8 -30 Q0 -40 8 -30 Z" fill="#fff8f0" stroke="#e6d5c3"/>
+        <path d="M0 0 L-28 -12 Q-38 2 -22 10 Z" fill="#fff8f0" stroke="#e6d5c3"/>
+        <path d="M0 0 L28 -12 Q38 2 22 10 Z" fill="#fff8f0" stroke="#e6d5c3"/>
+        <path d="M0 0 L-20 20 Q-24 34 -8 28 Z" fill="#fff8f0" stroke="#e6d5c3"/>
+        <path d="M0 0 L20 20 Q24 34 8 28 Z" fill="#fff8f0" stroke="#e6d5c3"/>
+        <circle cx="0" cy="0" r="4" fill="#f4a300"/>
+      </g>
+    </svg>
+
+    <svg class="flor lirio2" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+      <path d="M60 155 C60 110 60 90 60 60" stroke="#3a7d44" stroke-width="4" fill="none"/>
+      <g transform="translate(60 45)">
+        <path d="M0 0 L-8 -30 Q0 -40 8 -30 Z" fill="#ffe9f0" stroke="#f2c9d8"/>
+        <path d="M0 0 L-28 -12 Q-38 2 -22 10 Z" fill="#ffe9f0" stroke="#f2c9d8"/>
+        <path d="M0 0 L28 -12 Q38 2 22 10 Z" fill="#ffe9f0" stroke="#f2c9d8"/>
+        <path d="M0 0 L-20 20 Q-24 34 -8 28 Z" fill="#ffe9f0" stroke="#f2c9d8"/>
+        <path d="M0 0 L20 20 Q24 34 8 28 Z" fill="#ffe9f0" stroke="#f2c9d8"/>
+        <circle cx="0" cy="0" r="4" fill="#f4a300"/>
+      </g>
+    </svg>
+
+    <svg class="flor orquidea1" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+      <path d="M60 155 C60 110 55 90 60 60" stroke="#3a7d44" stroke-width="4" fill="none"/>
+      <g transform="translate(60 45)">
+        <ellipse cx="0" cy="-22" rx="12" ry="18" fill="#c86bd6"/>
+        <ellipse cx="-22" cy="-5" rx="12" ry="18" fill="#c86bd6" transform="rotate(-40 -22 -5)"/>
+        <ellipse cx="22" cy="-5" rx="12" ry="18" fill="#c86bd6" transform="rotate(40 22 -5)"/>
+        <ellipse cx="-14" cy="16" rx="10" ry="16" fill="#d98be0" transform="rotate(-70 -14 16)"/>
+        <ellipse cx="14" cy="16" rx="10" ry="16" fill="#d98be0" transform="rotate(70 14 16)"/>
+        <ellipse cx="0" cy="6" rx="8" ry="12" fill="#fff3b0"/>
+        <circle cx="0" cy="0" r="3" fill="#b5174e"/>
+      </g>
+    </svg>
+
+    <svg class="flor orquidea2" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+      <path d="M60 155 C60 110 55 90 60 60" stroke="#3a7d44" stroke-width="4" fill="none"/>
+      <g transform="translate(60 45)">
+        <ellipse cx="0" cy="-22" rx="12" ry="18" fill="#e8a1e0"/>
+        <ellipse cx="-22" cy="-5" rx="12" ry="18" fill="#e8a1e0" transform="rotate(-40 -22 -5)"/>
+        <ellipse cx="22" cy="-5" rx="12" ry="18" fill="#e8a1e0" transform="rotate(40 22 -5)"/>
+        <ellipse cx="-14" cy="16" rx="10" ry="16" fill="#f0bdec" transform="rotate(-70 -14 16)"/>
+        <ellipse cx="14" cy="16" rx="10" ry="16" fill="#f0bdec" transform="rotate(70 14 16)"/>
+        <ellipse cx="0" cy="6" rx="8" ry="12" fill="#fff3b0"/>
+        <circle cx="0" cy="0" r="3" fill="#b5174e"/>
+      </g>
+    </svg>
+
+    <div class="contenido">
+      <div id="preguntaWrapper">
+        <div class="emoji">💌</div>
+        <div class="nombre">HUGBE</div>
+        <p class="pregunta">¿Quieres ser mi Novia?</p>
+        <div class="botones">
+          <button id="yesBtn">Sí</button>
+          <button id="noBtn">No</button>
+        </div>
+      </div>
+
+      <div class="celebracion" id="celebracion">
+        <div class="emoji">🎉💖🎉</div>
+        <div class="nombre">HUGBE</div>
+        <p>¡Sabía que dirías que sí!</p>
+      </div>
+    </div>
+
+    <!-- Reproductor de música: agrega tu propio archivo "cafune.mp3" en la misma carpeta que este HTML -->
+    <div class="musica">
+      🎵 <span>Cafuné - Micro TDH</span>
+      <audio controls>
+        <source src="cafune.mp3" type="audio/mpeg">
+        Tu navegador no soporta audio.
+      </audio>
+    </div>
+  </div>
+
+<script>
+  const yesBtn = document.querySelector('#yesBtn');
+  const noBtn = document.querySelector('#noBtn');
+  const preguntaWrapper = document.querySelector('#preguntaWrapper');
+  const celebracion = document.querySelector('#celebracion');
+  const contenedor = document.querySelector('#contenedor');
+  const audio = document.querySelector('audio');
+
+  function lanzarCorazones(){
+    const emojis = ['💖','💕','❤️','💗','😍','🌷'];
+    for(let i=0; i<40; i++){
+      const corazon = document.createElement('div');
+      corazon.className = 'corazon';
+      corazon.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      corazon.style.left = Math.random()*100 + '%';
+      corazon.style.animationDuration = (2 + Math.random()*3) + 's';
+      corazon.style.fontSize = (1 + Math.random()*1.5) + 'em';
+      contenedor.appendChild(corazon);
+      setTimeout(() => corazon.remove(), 6000);
+    }
+  }
+
+  yesBtn.addEventListener('click', function () {
+    preguntaWrapper.classList.add('oculto');
+    celebracion.classList.add('activo');
+    lanzarCorazones();
+    setInterval(lanzarCorazones, 1500);
+    audio.play().catch(() => {});
+  });
+
+  function moverBoton(){
+    const boton = noBtn.getBoundingClientRect();
+    const maxX = window.innerWidth - boton.width;
+    const maxY = window.innerHeight - boton.height;
+    const randomX = Math.floor(Math.random()*maxX);
+    const randomY = Math.floor(Math.random()*maxY);
+    noBtn.style.top = randomY + 'px';
+    noBtn.style.left = randomX + 'px';
+  }
+
+  noBtn.addEventListener('mouseover', moverBoton);
+  noBtn.addEventListener('click', moverBoton);
+  noBtn.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    moverBoton();
+  });
+</script>
+
+</body>
+</html>
